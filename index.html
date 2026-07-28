@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cycle the Silk Road Across Georgia</title>
+<!-- Favicon (browser tab + phone home-screen): inline ember pin, no extra file. -->
+<link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAzMiAzMiI+PHBhdGggZmlsbD0iI0ZGNkEzRCIgZD0iTTE2IDJDOS45IDIgNSA2LjkgNSAxM2MwIDcuNiAxMSAxNyAxMSAxN3MxMS05LjQgMTEtMTdDMjcgNi45IDIyLjEgMiAxNiAyeiIvPjxjaXJjbGUgY3g9IjE2IiBjeT0iMTIuNSIgcj0iMy44IiBmaWxsPSIjRURGNEYxIi8+PC9zdmc+">
+<meta name="theme-color" content="#EDF4F1">
+<!-- Optional later: add img/apple-touch-icon.png (180x180) for a crisp iOS home-screen icon. -->
+
+
+<!-- =====================================================================
+     COSIMO'S TRIP JOURNAL  —  HOW TO UPDATE THIS PAGE
+     =====================================================================
+     You edit this ONE file on your phone through GitHub: open it, tap the
+     pencil, make your change, tap "Commit changes". The live page updates
+     in about a minute. You never touch the design or the code — only text
+     and pasted links.
+
+     ── ADD A DAILY STORY ────────────────────────────────────────────
+     Scroll down to the "## EDIT HERE ##" block inside <script>. Find
+     today's day and type between the backticks in  body: `...your text...`
+     The ONLY forbidden character is a backtick ` — apostrophes, quotes,
+     emoji, line breaks, < & > are all safe.
+
+     ── ADD PHOTOS ───────────────────────────────────────────────────
+     Copy your shared-album link (see SAFETY) and paste it into that day's
+        albumUrl: "PASTE_LINK_HERE"
+
+     ── ADD VIDEOS ───────────────────────────────────────────────────
+     Add each clip's share link to that day's videos list:
+        videos:[ { label:"Short caption", url:"PASTE_LINK_HERE" } ]
+
+     ── UPDATE "WHERE IS COSIMO?" (the map) ──────────────────────────
+     In <script>, set  TRIP.mapUrl: "your Google My Maps route link"
+
+     ── THE COVER PHOTO ──────────────────────────────────────────────
+     Replace  img/cover.jpg  in the repo. RESIZE it to ~1600px wide first
+     so the page stays fast. Update the cover  alt="..."  to match it.
+     (No image yet? The cover shows a navy→teal gradient — that's normal.)
+
+     ── SAFETY — this page is PUBLIC and search-indexed ──────────────
+     • Map: a COARSE route only. NEVER paste a live / real-time location.
+     • Album: set sharing to "Anyone with the LINK" (viewer). NOT "Public",
+       so search engines can't index your photos.
+     • No home address, no exact times, no other people's names.
+
+     FUTURE IDEA (parked): an Apple Fitness performance dashboard. No public
+     API from a static page — would need a manual export or a Shortcut.
+     ===================================================================== -->
+
+<style>
+  /* ---- Palette (bright / mint-paper) -------------------------------- */
+  :root{
+    --paper:#EDF4F1;      /* page background — cool mint paper, NOT cream   */
+    --card:#FFFFFF;       /* cards, chips, surfaces                         */
+    --ink:#14183A;        /* primary text — deep navy                       */
+    --muted:#5B6472;      /* dim text                                       */
+    --line:#D3DEDB;       /* soft borders                                   */
+    --ember:#FF6A3D;      /* THE accent — fills (route line, active node)   */
+    --ember-ink:#B8391A;  /* ember as TEXT on light (contrast-safe)         */
+    --lagoon:#6FC7C0;     /* secondary — fills, "has content" dots          */
+    --lagoon-ink:#1B6B65; /* lagoon as TEXT / borders on light              */
+
+    --display: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    --body: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+    --mono: ui-monospace, Menlo, Consolas, "Courier New", monospace;
+  }
+
+  *{ box-sizing:border-box; }
+  html,body{ margin:0; padding:0; }
+  body{
+    background:var(--paper); color:var(--ink);
+    font-family:var(--body); line-height:1.6; -webkit-font-smoothing:antialiased;
+  }
+  .wrap{ max-width:820px; margin:0 auto; padding:0 20px 96px; }
+
+  /* ---- Inline icons (Lucide-style line set) ------------------------- */
+  .ic{
+    width:1em; height:1em; flex:none;
+    stroke:currentColor; fill:none;
+    stroke-width:2; stroke-linecap:round; stroke-linejoin:round;
+    vertical-align:-0.14em;
+  }
+  .ic-fill{ fill:currentColor; stroke:none; }
+
+  /* ---- COVER (full-bleed, the bold move) ---------------------------- */
+  .cover{
+    position:relative; width:100%;
+    min-height:clamp(360px, 56vh, 600px);
+    display:flex; align-items:flex-end; overflow:hidden;
+    background:linear-gradient(135deg, #14183A 0%, #1B6B65 78%);
+  }
+  .cover-img{ position:absolute; inset:0; width:100%; height:100%; object-fit:cover; z-index:0; }
+  .cover .scrim{
+    position:absolute; inset:0; z-index:1;
+    background:linear-gradient(to top,
+      rgba(10,14,30,.86) 0%, rgba(10,14,30,.34) 46%, rgba(10,14,30,.04) 100%);
+  }
+  .cover.no-img .scrim{
+    background:linear-gradient(to top, rgba(10,14,30,.50), rgba(10,14,30,.12));
+  }
+  .cover-inner{
+    position:relative; z-index:2; max-width:820px; width:100%;
+    margin:0 auto; padding:0 20px 42px;
+  }
+  .cover .kicker{
+    font-family:var(--mono); font-size:12px; letter-spacing:.18em;
+    text-transform:uppercase; color:#7FD0C8; margin:0 0 12px;
+  }
+  .cover .trip-title{
+    font-family:var(--display); font-weight:800;
+    font-size:clamp(36px, 8.5vw, 68px); line-height:.96;
+    letter-spacing:-.03em; margin:0 0 14px; color:#fff;
+    text-shadow:0 2px 40px rgba(0,0,0,.35);
+  }
+  .cover .subtitle{
+    font-family:var(--mono); font-size:clamp(13px,2vw,15px);
+    letter-spacing:.04em; color:rgba(237,244,241,.92); margin:0;
+  }
+
+  /* ---- WELCOME / intro ---------------------------------------------- */
+  .welcome{ padding:40px 0 8px; }
+  .welcome .intro{
+    font-family:var(--body); font-size:clamp(19px, 2.4vw, 22px);
+    line-height:1.62; color:var(--ink); margin:0 0 26px; max-width:62ch;
+  }
+  .welcome .intro .name{ color:var(--ember-ink); font-weight:700; }
+  .callout{
+    display:flex; gap:12px; align-items:flex-start;
+    background:var(--card); border:1px solid var(--line); border-left:4px solid var(--ember);
+    border-radius:12px; padding:16px 20px; margin:0 0 26px; max-width:62ch;
+  }
+  .callout .ic{ width:20px; height:20px; color:var(--ember-ink); flex:none; margin-top:3px; }
+  .callout p{ margin:0; font-family:var(--body); font-weight:700;
+    font-size:clamp(17px,2vw,19px); color:var(--ink); line-height:1.5; }
+  .where-q{ font-family:var(--display); font-weight:800;
+    font-size:clamp(19px, 2.8vw, 24px); letter-spacing:-.02em;
+    color:var(--ember-ink); margin:0 0 12px; }
+
+  .map-btn{
+    display:inline-flex; align-items:center; gap:9px;
+    font-family:var(--mono); font-size:13px; letter-spacing:.06em;
+    text-transform:uppercase; text-decoration:none;
+    color:var(--ink); background:var(--ember);
+    padding:13px 20px; border-radius:999px; font-weight:700;
+    transition:transform .18s ease, box-shadow .18s ease;
+  }
+  .map-btn .ic{ width:16px; height:16px; }
+  .map-btn:hover{ transform:translateY(-2px); box-shadow:0 8px 24px rgba(255,106,61,.32); }
+  .map-btn[aria-disabled="true"]{
+    background:transparent; color:var(--muted);
+    border:1px dashed var(--line); pointer-events:none;
+  }
+
+  /* ---- Route-line tab strip (the signature element) ----------------- */
+  .route{ margin:34px 0 8px; overflow-x:auto; -webkit-overflow-scrolling:touch; scrollbar-width:none; }
+  .route::-webkit-scrollbar{ display:none; }
+  .route-track{ position:relative; display:flex; align-items:flex-start; padding:14px 6px 8px; min-width:max-content; }
+  .route-track::before{
+    content:""; position:absolute; top:22px; left:28px; right:28px; height:2px;
+    background:linear-gradient(90deg, var(--line), var(--ember) 12%, var(--ember) 88%, var(--line)); z-index:0;
+  }
+  .stop{
+    position:relative; z-index:1; display:flex; flex-direction:column; align-items:center; gap:8px;
+    min-width:74px; background:none; border:none; cursor:pointer; font-family:var(--mono); color:var(--muted); padding:8px 6px;
+    -webkit-tap-highlight-color:transparent; touch-action:manipulation;
+  }
+  .stop .node{
+    width:16px; height:16px; border-radius:50%; background:var(--card); border:2px solid var(--line);
+    transition:transform .18s ease, background .18s ease, border-color .18s ease, box-shadow .18s ease;
+  }
+  .stop .lbl{ font-size:11px; letter-spacing:.08em; text-transform:uppercase; white-space:nowrap; }
+  .stop:hover .node{ transform:scale(1.15); }
+  .stop[aria-selected="true"]{ color:var(--ink); }
+  .stop[aria-selected="true"] .node{
+    background:var(--ember); border-color:var(--ember); box-shadow:0 0 0 3px rgba(255,106,61,.28); transform:scale(1.25);
+  }
+  .stop.has-content .node{ background:var(--lagoon); border-color:var(--lagoon); }
+  .stop.has-content[aria-selected="true"] .node{ background:var(--ember); border-color:var(--ember); }
+  .stop:focus-visible{ outline:none; }
+  .stop:focus-visible .node{ box-shadow:0 0 0 3px var(--lagoon-ink); }
+
+  /* ---- Day panel ---------------------------------------------------- */
+  .panel{ padding:20px 2px 0; }
+  .day-eyebrow{ font-family:var(--mono); font-size:12px; letter-spacing:.16em; text-transform:uppercase; color:var(--ember-ink); margin:0 0 8px; }
+  .day-title{ font-family:var(--display); font-weight:800; font-size:clamp(26px, 6vw, 40px); line-height:1.02; letter-spacing:-.02em; margin:0 0 16px; color:var(--ink); }
+  .stats{ display:flex; flex-wrap:wrap; gap:8px; margin:0 0 24px; padding:0; list-style:none; }
+  .stats li{
+    display:inline-flex; align-items:center; gap:7px;
+    font-family:var(--mono); font-size:12px; letter-spacing:.03em;
+    color:var(--ink); background:var(--card); border:1px solid var(--line);
+    padding:6px 12px; border-radius:8px;
+  }
+  .stats li .ic{ width:14px; height:14px; color:var(--lagoon-ink); }
+  .body-copy{ font-size:18px; color:var(--ink); }
+  .body-copy p{ margin:0 0 18px; }
+  .media{ margin-top:28px; display:flex; flex-direction:column; gap:14px; }
+  .photos-btn{
+    display:inline-flex; align-items:center; gap:9px; align-self:flex-start;
+    font-family:var(--mono); font-size:13px; letter-spacing:.06em; text-transform:uppercase; text-decoration:none; font-weight:700;
+    color:var(--lagoon-ink); background:transparent; border:1.5px solid var(--lagoon-ink); padding:11px 18px; border-radius:999px;
+    transition:transform .18s ease, background .18s ease, color .18s ease;
+  }
+  .photos-btn .ic{ width:16px; height:16px; }
+  .photos-btn:hover{ transform:translateY(-2px); background:var(--lagoon-ink); color:#fff; }
+  .vid-list{ display:grid; gap:10px; }
+  .vid-card{
+    display:flex; align-items:center; gap:14px; text-decoration:none;
+    background:var(--card); border:1px solid var(--line); border-radius:12px; padding:14px 16px; color:var(--ink);
+    transition:transform .18s ease, border-color .18s ease, box-shadow .18s ease;
+  }
+  .vid-card:hover{ transform:translateY(-2px); border-color:var(--lagoon-ink); box-shadow:0 8px 20px rgba(27,107,101,.12); }
+  .vid-card .play{
+    flex:none; width:38px; height:38px; border-radius:50%; background:var(--lagoon-ink); color:#fff;
+    display:grid; place-items:center;
+  }
+  .vid-card .play .ic{ width:15px; height:15px; margin-left:1px; }
+  .vid-card .vt{ font-family:var(--mono); font-size:14px; letter-spacing:.02em; color:var(--ink); }
+  .vid-card .vh{ font-size:12px; color:var(--muted); }
+  .empty{ color:var(--muted); font-style:italic; font-size:17px; border-left:2px solid var(--line); padding:4px 0 4px 18px; margin-top:8px; }
+
+  a:focus-visible, .photos-btn:focus-visible, .map-btn:focus-visible, .vid-card:focus-visible{ outline:3px solid var(--lagoon-ink); outline-offset:3px; }
+
+  @media (prefers-reduced-motion: no-preference){
+    .reveal{ opacity:0; transform:translateY(12px); animation:up .6s ease forwards; }
+    .reveal.d1{ animation-delay:.08s; }
+    @keyframes up{ to{ opacity:1; transform:none; } }
+  }
+</style>
+</head>
+<body>
+
+<!-- ============ COVER ============ -->
+<!-- Hero image lives IN the repo at ./img/cover.jpg (resize to ~1600px wide
+     before committing). Update the alt text to match your actual photo.
+     If the image is missing, a navy→teal gradient shows instead. -->
+<header class="cover">
+  <img class="cover-img" src="./img/cover.jpg"
+       alt="A mountain road winding through the green Lesser Caucasus foothills of Georgia"
+       onerror="this.closest('.cover').classList.add('no-img'); this.remove();">
+  <div class="scrim"></div>
+  <div class="cover-inner reveal">
+    <p class="kicker">A Silk Road ride · Georgia</p>
+    <h1 class="trip-title">Cycle the Silk Road<br>Across Georgia</h1>
+    <p class="subtitle">Lesser Caucasus → Black Sea · 6 nights</p>
+  </div>
+</header>
+
+<div class="wrap">
+
+  <!-- ============ WELCOME / intro ============ -->
+  <section class="welcome reveal d1">
+    <p class="intro">
+      Hey — <span class="name">Cosimo</span> here. I'm cycling across Georgia,
+      from Tbilisi to the Black Sea, over the Lesser Caucasus and along the old
+      Silk Road trading trails.
+      <!-- Note: these are exact public dates — a deliberate choice. -->
+      I would like to bring you along for the ride, so follow me between the 8th and the 15th of August!
+    </p>
+
+    <!-- Highlighted callout — the one line that tells readers what to do. -->
+    <div class="callout">
+      <svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><line x1="12" y1="5" x2="12" y2="19"/><polyline points="19 12 12 19 5 12"/></svg>
+      <p>Follow the route below for day-by-day updates, photos, and short clips from the road.</p>
+    </div>
+
+    <!-- "Where is Cosimo?" — the question, then the location button below it. -->
+    <h2 class="where-q">Where is Cosimo?</h2>
+    <!-- Global map button. Renders disabled until TRIP.mapUrl is set (in the script). -->
+    <a id="mapBtn" class="map-btn" href="#" target="_blank" rel="noopener">
+      <svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg> See on the map
+    </a>
+  </section>
+
+  <!-- Route-line tab strip is built by JS from the days[] array -->
+  <nav class="route" aria-label="Trip days">
+    <div class="route-track" id="routeTrack" role="tablist"></div>
+  </nav>
+
+  <!-- Active day renders here -->
+  <section class="panel" id="panel" role="tabpanel" tabindex="0"></section>
+
+</div>
+
+<script>
+/* =====================================================================
+   ##  EDIT HERE  ##  —  This is the only part you touch on your phone.
+   =====================================================================
+   Every day is one object below. To post an update:
+     1. Find today's day.
+     2. Type your story into  body:  (between the backticks)
+     3. Paste your photo album link into  albumUrl:
+     4. Paste video links into  videos: [ { label:"...", url:"..." } ]
+   Leave any field as "" (or videos: []) and it simply won't show.
+
+   ! ONE rule: don't type a backtick inside body text. Apostrophes,
+     quotes, emoji, line breaks, < & > — all fine. Just not backticks.
+
+   stats: set once before the trip; you won't touch these mid-ride.
+   ===================================================================== */
+
+/* Global config — the single "where I am now" map link. */
+const TRIP = {
+  /* SAFETY: coarse route only. NEVER paste a live-location / real-time URL. */
+  mapUrl: ""   // e.g. a Google My Maps route link. Empty = button shows "not set".
+};
+
+const days = [
+
+  { id:"prep", label:"Prep", title:"Before the wheels turn",
+    stats:null,
+    body:``,
+    albumUrl:"",
+    videos:[] },
+
+  { id:"d0", label:"Day 0", title:"Getting there",
+    stats:null,
+    body:``,
+    albumUrl:"",
+    videos:[] },
+
+  { id:"d1", label:"Day 1", title:"Welcome to Georgia!",
+    stats:null,
+    body:``,
+    albumUrl:"",
+    videos:[] },
+
+  { id:"d2", label:"Day 2", title:"To Lake Paravani",
+    stats:{ dur:"5.5 hrs", dist:"70 km", up:"1200 m", down:"800 m" },
+    body:``,
+    albumUrl:"",
+    videos:[] },
+
+  { id:"d3", label:"Day 3", title:"The Labyrinth of Vardzia",
+    stats:{ dur:"4 hrs", dist:"75 km", up:"520 m", down:"1100 m" },
+    body:``,
+    albumUrl:"",
+    videos:[] },
+
+  { id:"d4", label:"Day 4", title:"The Rabati Fortress",
+    stats:{ dur:"4 hrs", dist:"65 km", up:"1000 m", down:"900 m" },
+    body:``,
+    albumUrl:"",
+    videos:[] },
+
+  /* ---- Day 5 is populated as a live TEST of how a full day renders. --- */
+  { id:"d5", label:"Day 5", title:"The Goderdzi Pass (2043m)",
+    stats:{ dur:"5 hrs", dist:"70 km", up:"1350 m", down:"1800 m" },
+    body:`Woke up to fog sitting in the valley like it had booked the room for the week. The climb to Goderdzi was the one I'd been quietly dreading — 1350 metres of up spread across the morning — and it delivered exactly the kind of slow, grinding honesty a mountain pass is supposed to.
+
+Then the top. Then the descent: 1800 metres down the far side, switchbacks unspooling toward the Black Sea forests, and for about forty minutes I forgot I had legs at all. Best day so far. (This is placeholder text — I'll write the real thing from a guesthouse.)`,
+    albumUrl:"https://photos.example.com/goderdzi-day5",
+    videos:[
+      { label:"Descent from the pass", url:"https://drive.example.com/clip-descent" },
+      { label:"Fog in the valley (morning)", url:"https://drive.example.com/clip-fog" }
+    ] },
+
+  { id:"d6", label:"Day 6", title:"The Black Sea",
+    stats:{ dur:"2.5 hrs", dist:"25 km", up:"800 m", down:"900 m" },
+    body:``,
+    albumUrl:"",
+    videos:[] },
+
+  { id:"d7", label:"Day 7", title:"Back to Tbilisi",
+    stats:null,
+    body:``,
+    albumUrl:"",
+    videos:[] },
+];
+
+/* =====================================================================
+   Below is the machinery. You shouldn't need to edit anything past here.
+   ===================================================================== */
+
+/* Inline icon set (Lucide-style). Rendered as <svg>, colored via currentColor. */
+const ICONS = {
+  pin:  '<path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/>',
+  clock:'<circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>',
+  bike: '<circle cx="5.5" cy="17.5" r="3.5"/><circle cx="18.5" cy="17.5" r="3.5"/><circle cx="15" cy="5" r="1"/><path d="M12 17.5V14l-3-3 4-3 2 3h2"/>',
+  dist: '<polyline points="18 8 22 12 18 16"/><polyline points="6 8 2 12 6 16"/><line x1="2" y1="12" x2="22" y2="12"/>',
+  up:   '<polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/>',
+  down: '<polyline points="22 17 13.5 8.5 8.5 13.5 2 7"/><polyline points="16 17 22 17 22 11"/>',
+  image:'<rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/>',
+  play: '<polygon points="6 3 20 12 6 21 6 3"/>'
+};
+const icon = (name, cls) =>
+  '<svg class="ic' + (cls ? ' ' + cls : '') + '" viewBox="0 0 24 24" aria-hidden="true" focusable="false">' + (ICONS[name] || '') + '</svg>';
+
+/* escape displayed text so an accidental <, > or & never breaks the page */
+const esc = s => String(s).replace(/[&<>]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+/* keep a pasted URL from breaking an attribute if it contains a quote */
+const safeUrl = u => String(u).replace(/"/g,'%22');
+
+const hasContent = d =>
+  (d.body && d.body.trim()) || (d.albumUrl && d.albumUrl.trim()) || (d.videos && d.videos.length);
+
+const track = document.getElementById('routeTrack');
+const panel = document.getElementById('panel');
+let active = 0;
+
+/* --- global map button --- */
+(function initMap(){
+  const btn = document.getElementById('mapBtn');
+  if (TRIP.mapUrl && TRIP.mapUrl.trim()){
+    btn.href = safeUrl(TRIP.mapUrl);
+    btn.removeAttribute('aria-disabled');
+  } else {
+    btn.setAttribute('aria-disabled','true');
+    btn.setAttribute('tabindex','-1');
+    btn.removeAttribute('href');
+    btn.lastChild.textContent = ' Location not set yet';
+  }
+})();
+
+/* --- build the route-line tabs --- */
+days.forEach((d, i) => {
+  const b = document.createElement('button');
+  b.className = 'stop' + (hasContent(d) ? ' has-content' : '');
+  b.setAttribute('role','tab');
+  b.setAttribute('aria-selected','false');
+  b.id = 'tab-' + d.id;
+  b.innerHTML = '<span class="node" aria-hidden="true"></span><span class="lbl">' + esc(d.label) + '</span>';
+  b.addEventListener('click', () => select(i));
+  b.addEventListener('keydown', onKey);
+  track.appendChild(b);
+});
+
+function onKey(e){
+  if (e.key === 'ArrowRight'){ e.preventDefault(); select(Math.min(active+1, days.length-1), true); }
+  if (e.key === 'ArrowLeft'){ e.preventDefault(); select(Math.max(active-1, 0), true); }
+  if (e.key === 'Home'){ e.preventDefault(); select(0, true); }
+  if (e.key === 'End'){ e.preventDefault(); select(days.length-1, true); }
+}
+
+function statChips(s){
+  if (!s) return '';
+  const row = [
+    ['bike','Cycling'],
+    ['clock', s.dur],
+    ['dist', s.dist],
+    ['up', s.up],
+    ['down', s.down],
+  ].filter(([,v]) => v);
+  return '<ul class="stats">' + row.map(([ic,v]) =>
+    '<li>' + icon(ic) + '<span>' + esc(v) + '</span></li>').join('') + '</ul>';
+}
+
+function render(d){
+  const parts = [];
+  parts.push('<p class="day-eyebrow">' + esc(d.label) + '</p>');
+  parts.push('<h2 class="day-title">' + esc(d.title) + '</h2>');
+  parts.push(statChips(d.stats));
+
+  if (d.body && d.body.trim()){
+    const paras = d.body.trim().split(/\n\s*\n/)
+      .map(p => '<p>' + esc(p).replace(/\n/g,'<br>') + '</p>').join('');
+    parts.push('<div class="body-copy">' + paras + '</div>');
+  } else {
+    parts.push('<p class="empty">No entry yet — check back after this leg of the ride.</p>');
+  }
+
+  const media = [];
+  if (d.albumUrl && d.albumUrl.trim()){
+    media.push('<a class="photos-btn" href="' + safeUrl(d.albumUrl) + '" target="_blank" rel="noopener">' + icon('image') + ' Photos — ' + esc(d.label) + '</a>');
+  }
+  if (d.videos && d.videos.length){
+    const cards = d.videos.map(v =>
+      '<a class="vid-card" href="' + safeUrl(v.url) + '" target="_blank" rel="noopener">' +
+        '<span class="play" aria-hidden="true">' + icon('play','ic-fill') + '</span>' +
+        '<span><span class="vt">' + esc(v.label || 'Watch clip') + '</span><br>' +
+        '<span class="vh">Opens in your album</span></span>' +
+      '</a>').join('');
+    media.push('<div class="vid-list">' + cards + '</div>');
+  }
+  if (media.length) parts.push('<div class="media">' + media.join('') + '</div>');
+
+  return parts.join('');
+}
+
+function select(i, focus){
+  active = i;
+  const d = days[i];
+  [...track.children].forEach((el, idx) => {
+    const on = idx === i;
+    el.setAttribute('aria-selected', on ? 'true' : 'false');
+    el.tabIndex = on ? 0 : -1;
+    if (on && focus) el.focus();
+  });
+  panel.setAttribute('aria-labelledby', 'tab-' + d.id);
+  panel.innerHTML = render(d);
+  panel.classList.remove('reveal'); void panel.offsetWidth; panel.classList.add('reveal');
+  track.children[i].scrollIntoView({ inline:'center', block:'nearest', behavior:'smooth' });
+}
+
+/* --- auto-open: latest day WITH content; before the trip, fall back to Prep. --- */
+(function autoOpen(){
+  let target = 0;
+  for (let i = days.length - 1; i >= 0; i--){
+    if (hasContent(days[i])){ target = i; break; }
+  }
+  select(target);
+})();
+</script>
+</body>
+</html>
