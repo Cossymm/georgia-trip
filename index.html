@@ -11,36 +11,21 @@
 <!-- =====================================================================
      COSIMO'S TRIP JOURNAL  —  HOW TO UPDATE THIS PAGE
      =====================================================================
-     Edit this ONE file on your phone through GitHub: open it, tap the
-     pencil, change text, tap "Commit changes". The live page updates in
-     ~1 minute. You only ever touch text and pasted links.
+     Edit this ONE file on your phone via GitHub (pencil → edit → Commit).
+     Live page updates in ~1 minute. You only touch text and pasted links.
 
-     ── ADD A DAILY STORY (bilingual) ────────────────────────────────
-     In the "## EDIT HERE ##" block, find today's day. Type your English
-     text between the backticks in  body_en: `...`  and your Italian in
-     body_it: `...`  (post both, as you planned). If you only fill one,
-     readers of the other language simply see the one you wrote.
-     The ONLY forbidden character is a backtick ` — everything else is OK.
+     ── DAILY STORY (bilingual) ──  In "## EDIT HERE ##", find today's day.
+        English in  body_en: `...`   Italian in  body_it: `...`
+        Fill one or both. Never type a backtick ` inside a story.
+     ── PHOTOS & VIDEOS ──  Each day's Google Drive folder is already linked
+        in  mediaUrl:  (swap a link if a folder changes).
+     ── MAP ──  Set  TRIP.mapUrl: "your Google My Maps route link"
+     ── COVER ──  Replace img/cover.jpg (resize ~1600px). No image = pattern.
 
-     ── ADD PHOTOS & VIDEOS ──────────────────────────────────────────
-     Paste that day's Google Drive FOLDER link into  mediaUrl: "..."
-     One folder per day holds both photos and clips.
-
-     ── UPDATE "WHERE IS COSIMO?" (the map) ──────────────────────────
-     Set  TRIP.mapUrl: "your Google My Maps route link"
-
-     ── THE COVER PHOTO ──────────────────────────────────────────────
-     Replace  img/cover.jpg  (resize to ~1600px wide first). Update the
-     cover alt="..." to match. No image yet = navy→teal gradient (normal).
-
-     ── SAFETY — this page is PUBLIC and search-indexed ──────────────
-     • Drive folders: share each as "Anyone with the LINK" (Viewer). NOT
-       restricted (friends get locked out) and NOT public (gets indexed).
-     • Map: a COARSE route only. NEVER paste a live / real-time location.
-     • No home address, no exact times, no other people's names.
-
-     FUTURE IDEA (parked): an Apple Fitness performance dashboard. No public
-     API from a static page — would need a manual export or a Shortcut.
+     SAFETY (page is PUBLIC & indexed): Drive folders = "Anyone with the LINK"
+     (Viewer), never public. Map = coarse route, never live location. No home
+     address, no exact times, no other people's names.
+     FUTURE (parked): Apple Fitness dashboard export via a Shortcut.
      ===================================================================== -->
 
 <style>
@@ -56,33 +41,31 @@
   body{ background:var(--paper); color:var(--ink); font-family:var(--body); line-height:1.6; -webkit-font-smoothing:antialiased; }
   .wrap{ max-width:820px; margin:0 auto; padding:0 20px 96px; }
 
-  /* language visibility: hide non-active language (JS manages the rest) */
-  [data-lang="it"]{ display:none; }
+  /* language visibility — controlled by a class so JS can reliably override */
+  [data-lang].is-hidden{ display:none; }
 
-  /* ---- Inline icons (Lucide-style) --------------------------------- */
   .ic{ width:1em; height:1em; flex:none; stroke:currentColor; fill:none; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; vertical-align:-0.14em; }
   .ic-fill{ fill:currentColor; stroke:none; }
 
   /* ---- COVER ------------------------------------------------------- */
   .cover{ position:relative; width:100%; min-height:clamp(360px, 56vh, 600px); display:flex; align-items:flex-end; overflow:hidden;
-    background:linear-gradient(135deg, #14183A 0%, #1B6B65 78%); }
+    background:linear-gradient(135deg, #14183A 0%, #1B6B65 82%); }
   .cover-img{ position:absolute; inset:0; width:100%; height:100%; object-fit:cover; z-index:0; }
   .cover-motif{ position:absolute; inset:0; width:100%; height:100%; z-index:0; display:none; }
   .cover.no-img .cover-motif{ display:block; }
   .cover .scrim{ position:absolute; inset:0; z-index:1;
     background:linear-gradient(to top, rgba(10,14,30,.86) 0%, rgba(10,14,30,.34) 46%, rgba(10,14,30,.04) 100%); }
-  .cover.no-img .scrim{ background:linear-gradient(to top, rgba(10,14,30,.50), rgba(10,14,30,.12)); }
+  .cover.no-img .scrim{ background:linear-gradient(to top, rgba(10,14,30,.55), rgba(10,14,30,.14)); }
   .cover-inner{ position:relative; z-index:2; max-width:820px; width:100%; margin:0 auto; padding:0 20px 42px; }
   .cover .kicker{ font-family:var(--mono); font-size:12px; letter-spacing:.18em; text-transform:uppercase; color:#7FD0C8; margin:0 0 12px; }
   .cover .trip-title{ font-family:var(--display); font-weight:800; font-size:clamp(34px, 8vw, 64px); line-height:1.0; letter-spacing:-.03em; margin:0 0 14px; color:#fff; text-shadow:0 2px 40px rgba(0,0,0,.35); }
   .cover .subtitle{ font-family:var(--mono); font-size:clamp(13px,2vw,15px); letter-spacing:.04em; color:rgba(237,244,241,.92); margin:0; }
 
-  /* language toggle */
   .lang{ position:absolute; top:16px; right:16px; z-index:3; display:flex; gap:2px;
     background:rgba(10,14,30,.38); border:1px solid rgba(237,244,241,.28); border-radius:999px; padding:3px; -webkit-backdrop-filter:blur(4px); backdrop-filter:blur(4px); }
   .lang-btn{ font-family:var(--mono); font-size:12px; font-weight:700; letter-spacing:.06em; color:rgba(237,244,241,.82);
     background:transparent; border:none; cursor:pointer; padding:6px 12px; border-radius:999px; transition:background .18s ease, color .18s ease; }
-  .lang-btn.active{ background:var(--ember); color:var(--ink); }
+  .lang-btn.active{ background:var(--lagoon); color:var(--ink); }
   .lang-btn:focus-visible{ outline:2px solid var(--lagoon); outline-offset:2px; }
 
   /* ---- WELCOME ----------------------------------------------------- */
@@ -131,6 +114,40 @@
   .media-btn:hover{ transform:translateY(-2px); background:var(--lagoon-ink); color:#fff; }
   .empty{ color:var(--muted); font-style:italic; font-size:17px; border-left:2px solid var(--line); padding:4px 0 4px 18px; margin-top:8px; }
 
+  /* ---- Dashboard --------------------------------------------------- */
+  .dash-sep{ display:flex; align-items:center; gap:12px; margin:40px 0 26px; }
+  .dash-sep span{ flex:1; height:1px; background:var(--line); }
+  .dash-sep i{ width:7px; height:7px; border-radius:50%; background:var(--ember); }
+  .dash-title{ font-family:var(--display); font-weight:800; font-size:clamp(22px,4.4vw,30px); line-height:1.08; letter-spacing:-.02em; color:var(--ink); margin:0 0 6px; max-width:24ch; }
+  .dash-sub{ font-family:var(--mono); font-size:12px; letter-spacing:.08em; text-transform:uppercase; color:var(--muted); margin:0 0 20px; }
+  .dash-totals{ background:var(--ink); border-radius:16px; padding:20px; display:grid; grid-template-columns:repeat(4,1fr); gap:14px; }
+  .tot{ display:flex; flex-direction:column; gap:5px; }
+  .tot .ic{ width:18px; height:18px; color:var(--lagoon); }
+  .tot-v{ font-family:var(--display); font-weight:800; font-size:clamp(24px,4.5vw,32px); line-height:1; color:#fff; }
+  .tot-v .u, .tile-v .u{ font-family:var(--mono); font-weight:400; font-size:12px; margin-left:3px; }
+  .tot-v .u{ color:var(--lagoon); }
+  .tot-l{ font-family:var(--mono); font-size:10.5px; letter-spacing:.08em; text-transform:uppercase; color:rgba(237,244,241,.62); }
+  .dash-charts{ display:grid; grid-template-columns:1fr 1fr; gap:14px; margin:20px 0; }
+  .chart-card{ background:var(--card); border:1px solid var(--line); border-radius:14px; padding:16px; }
+  .chart-t{ font-family:var(--mono); font-size:12px; letter-spacing:.05em; text-transform:uppercase; color:var(--lagoon-ink); margin:0 0 6px; }
+  .chart{ width:100%; height:auto; display:block; }
+  .bar-val{ font-family:var(--mono); font-size:13px; font-weight:700; fill:var(--ink); }
+  .bar-lbl{ font-family:var(--mono); font-size:12px; fill:var(--muted); }
+  .axis{ stroke:var(--line); stroke-width:1.5; }
+  .dash-glance-t{ font-family:var(--mono); font-size:12px; letter-spacing:.06em; text-transform:uppercase; color:var(--ember-ink); margin:24px 0 12px; font-weight:700; }
+  .dash-grid{ display:grid; grid-template-columns:repeat(4,1fr); gap:12px; }
+  .tile{ background:var(--card); border:1px solid var(--line); border-radius:12px; padding:14px; display:flex; flex-direction:column; gap:7px; }
+  .tile .ic{ width:18px; height:18px; color:var(--lagoon-ink); }
+  .tile-v{ font-family:var(--display); font-weight:800; font-size:21px; line-height:1; color:var(--ink); }
+  .tile-v .u{ color:var(--lagoon-ink); }
+  .tile-l{ font-family:var(--mono); font-size:10px; letter-spacing:.05em; text-transform:uppercase; color:var(--muted); }
+  .dash-pending{ color:var(--muted); font-style:italic; font-size:15px; margin-top:20px; border-left:2px solid var(--line); padding-left:16px; }
+  @media (max-width:640px){
+    .dash-totals{ grid-template-columns:repeat(2,1fr); }
+    .dash-charts{ grid-template-columns:1fr; }
+    .dash-grid{ grid-template-columns:repeat(2,1fr); }
+  }
+
   a:focus-visible, .media-btn:focus-visible, .map-btn:focus-visible{ outline:3px solid var(--lagoon-ink); outline-offset:3px; }
 
   @media (prefers-reduced-motion: no-preference){
@@ -149,21 +166,28 @@
   <img class="cover-img" src="./img/cover.jpg"
        alt="A mountain road winding through the green foothills of Georgia"
        onerror="this.closest('.cover').classList.add('no-img'); this.remove();">
-  <!-- Contour-ring motif — shows only on the gradient fallback. -->
-  <svg class="cover-motif" viewBox="0 0 800 500" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-    <g fill="none" stroke-width="2.5">
-      <circle cx="670" cy="60" r="70"  stroke="#6FC7C0" opacity=".22"/>
-      <circle cx="670" cy="60" r="150" stroke="#6FC7C0" opacity=".17"/>
-      <circle cx="670" cy="60" r="230" stroke="#FF6A3D" opacity=".32"/>
-      <circle cx="670" cy="60" r="310" stroke="#6FC7C0" opacity=".13"/>
-      <circle cx="670" cy="60" r="400" stroke="#6FC7C0" opacity=".10"/>
-      <circle cx="670" cy="60" r="500" stroke="#6FC7C0" opacity=".08"/>
-      <circle cx="670" cy="60" r="610" stroke="#6FC7C0" opacity=".06"/>
-    </g>
+  <!-- Georgian-inspired geometric lattice (Caucasus carpet motif), soft, blue/green.
+       Shows only on the gradient fallback; a real cover photo hides it. -->
+  <svg class="cover-motif" viewBox="0 0 720 480" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+    <defs>
+      <pattern id="geo" width="90" height="90" patternUnits="userSpaceOnUse">
+        <g fill="none" stroke-linejoin="round">
+          <path d="M45 8 L82 45 L45 82 L8 45 Z"   stroke="#6FC7C0" stroke-width="1.6" opacity="0.30"/>
+          <path d="M45 22 L68 45 L45 68 L22 45 Z" stroke="#8FD0C9" stroke-width="1.4" opacity="0.26"/>
+          <path d="M45 34 L56 45 L45 56 L34 45 Z" stroke="#9FDCB4" stroke-width="1.2" opacity="0.24"/>
+          <path d="M0 45 H8 M82 45 H90 M45 0 V8 M45 82 V90" stroke="#6FC7C0" stroke-width="1.4" opacity="0.22"/>
+        </g>
+        <circle cx="45" cy="45" r="1.8" fill="#B8E6C6" opacity="0.34"/>
+        <circle cx="0"  cy="0"  r="1.5" fill="#6FC7C0" opacity="0.24"/>
+        <circle cx="90" cy="0"  r="1.5" fill="#6FC7C0" opacity="0.24"/>
+        <circle cx="0"  cy="90" r="1.5" fill="#6FC7C0" opacity="0.24"/>
+        <circle cx="90" cy="90" r="1.5" fill="#6FC7C0" opacity="0.24"/>
+      </pattern>
+    </defs>
+    <rect width="100%" height="100%" fill="url(#geo)"/>
   </svg>
   <div class="scrim"></div>
 
-  <!-- Language toggle -->
   <div class="lang" role="group" aria-label="Language / Lingua">
     <button class="lang-btn" data-setlang="en" aria-pressed="true">EN</button>
     <button class="lang-btn" data-setlang="it" aria-pressed="false">IT</button>
@@ -171,11 +195,11 @@
 
   <div class="cover-inner reveal">
     <p class="kicker" data-lang="en">A Silk Road ride · Georgia</p>
-    <p class="kicker" data-lang="it">Un giro sulla Via della Seta · Georgia</p>
+    <p class="kicker is-hidden" data-lang="it">Un giro sulla Via della Seta · Georgia</p>
     <h1 class="trip-title" data-lang="en">Cycle the Silk Road Across Georgia</h1>
-    <h1 class="trip-title" data-lang="it">In bici sulla Via della Seta attraverso la Georgia</h1>
+    <h1 class="trip-title is-hidden" data-lang="it">In bici sulla Via della Seta attraverso la Georgia</h1>
     <p class="subtitle" data-lang="en">Tbilisi → Black Sea · 6 nights</p>
-    <p class="subtitle" data-lang="it">Tbilisi → Mar Nero · 6 notti</p>
+    <p class="subtitle is-hidden" data-lang="it">Tbilisi → Mar Nero · 6 notti</p>
   </div>
 </header>
 
@@ -186,34 +210,34 @@
     <p class="intro" data-lang="en">
       Hey — <span class="name">Cosimo</span> here. I'm cycling across Georgia,
       from Tbilisi to the Black Sea, over the Lesser Caucasus and along the old
-      Silk Road trading trails. I would like to bring you along for the ride,
-      so follow me between the 8th and the 15th of August!
+      Silk Road trading trails. I would like to bring you along for the ride.
+      So if you are bored and you don't know what to do, follow my adventure
+      (8th–15th of August, 2026)!
     </p>
-    <p class="intro" data-lang="it">
-      Ehi — sono <span class="name">Cosimo</span>. Sto attraversando la Georgia
+    <p class="intro is-hidden" data-lang="it">
+      Eccomi — sto attraversando la Georgia
       in bici, da Tbilisi al Mar Nero, oltre il Piccolo Caucaso e lungo gli
-      antichi sentieri commerciali della Via della Seta. Vorrei portarvi con me:
-      seguitemi dall'8 al 15 agosto!
+      antichi sentieri commerciali della Via della Seta. Vorrei portarti con me.
+      Quindi, se sei annoiato/a e non sai cosa fare, segui il mio viaggio
+      (8–15 Agosto 2026)!
     </p>
 
     <div class="callout">
       <svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><line x1="12" y1="5" x2="12" y2="19"/><polyline points="19 12 12 19 5 12"/></svg>
-      <p data-lang="en">Don't miss a day! Click the timeline below for daily updates from the road, including photos, short clips, and more…</p>
-      <p data-lang="it">Non perderti un giorno! Clicca sul percorso qui sotto per gli aggiornamenti quotidiani dal viaggio: foto, brevi clip e altro ancora…</p>
+      <p data-lang="en">Don't miss a day! Click the timeline below for daily updates, including photos, short clips, and more…</p>
+      <p class="is-hidden" data-lang="it">Non perderti un giorno! Clicca sul percorso qui sotto per gli aggiornamenti quotidiani: foto, brevi clip e altro ancora…</p>
     </div>
 
     <h2 class="where-q" data-lang="en">Where is Cosimo?</h2>
-    <h2 class="where-q" data-lang="it">Dov'è Cosimo?</h2>
-    <!-- Map button. Label + state are set by JS (also on language switch). -->
+    <h2 class="where-q is-hidden" data-lang="it">Dov'è Cosimo?</h2>
     <a id="mapBtn" class="map-btn" href="#" target="_blank" rel="noopener">
       <svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
       <span class="map-lbl">See on the map</span>
     </a>
   </section>
 
-  <!-- Route-line timeline (built by JS from days[]) -->
   <p class="route-hint" data-lang="en">Tap a day to read it →</p>
-  <p class="route-hint" data-lang="it">Tocca un giorno per leggere →</p>
+  <p class="route-hint is-hidden" data-lang="it">Tocca un giorno per leggere →</p>
   <nav class="route" aria-label="Trip days / Giorni del viaggio">
     <div class="route-track" id="routeTrack" role="tablist"></div>
   </nav>
@@ -224,69 +248,82 @@
 
 <script>
 /* =====================================================================
-   ##  EDIT HERE  ##  —  the only part you touch on your phone.
-   =====================================================================
-   Each day is one object. Per day you can fill:
-     body_en / body_it : your story in each language (post both).
-     mediaUrl          : that day's Google Drive FOLDER link (photos+videos).
-   Leave any field "" and it won't show. Never type a backtick ` in a story.
-   stats: set once before the trip.
+   ##  EDIT HERE  ##  — the only part you touch on your phone.
+   Per day: body_en / body_it (your story), mediaUrl (Drive folder).
+   Never type a backtick ` in a story. stats: set once before the trip.
    ===================================================================== */
 
 const TRIP = {
   /* SAFETY: coarse route only. NEVER paste a live / real-time location URL. */
-  mapUrl: ""      // Google My Maps route link. Empty = button shows "not set".
+  mapUrl: ""
 };
 
 const days = [
 
   { id:"prep", label_en:"Prep", label_it:"Prep",
     title_en:"Before the wheels turn", title_it:"Prima di partire",
-    stats:null, body_en:``, body_it:``, mediaUrl:"" },
+    stats:null, body_en:``, body_it:``,
+    mediaUrl:"https://drive.google.com/drive/folders/1BJR7fYCYaIQ2cLsnbVJWfvBmISTZuUxI" },
 
   { id:"d0", label_en:"Day 0", label_it:"Giorno 0",
     title_en:"Getting there", title_it:"Il viaggio di andata",
-    stats:null, body_en:``, body_it:``, mediaUrl:"" },
+    stats:null, body_en:``, body_it:``,
+    mediaUrl:"https://drive.google.com/drive/folders/1can3v7sLxL1QNu_IucHX9K4sMc127M3f" },
 
   { id:"d1", label_en:"Day 1", label_it:"Giorno 1",
     title_en:"Welcome to Georgia!", title_it:"Benvenuti in Georgia!",
-    stats:null, body_en:``, body_it:``, mediaUrl:"" },
+    stats:null, body_en:``, body_it:``,
+    mediaUrl:"https://drive.google.com/drive/folders/1yFrbeadTWcJqNq1tjyW7Hbbqs8vj3XOM" },
 
   { id:"d2", label_en:"Day 2", label_it:"Giorno 2",
     title_en:"To Lake Paravani", title_it:"Verso il Lago Paravani",
     stats:{ dur:"5.5 h", dist:"70 km", up:"1200 m", down:"800 m" },
-    body_en:``, body_it:``, mediaUrl:"" },
+    /* metrics = the performance-dashboard data you upload per day.
+       Shape: { distance:km, time:"Xh Ym", calories:kcal, elevation:m,
+                avgSpeed:km/h, avgHR:bpm, avgTemp:°C, humidity:% }
+       Set metrics:null until you have a day's numbers. (Days 2-4 below hold DUMMY test data.) */
+    metrics:{ distance:70, time:"5h 12m", calories:2450, elevation:1200, avgSpeed:15.2, avgHR:138, avgTemp:19, humidity:58 },
+    body_en:``, body_it:``,
+    mediaUrl:"https://drive.google.com/drive/folders/1P4MVZs1V6o3pxAPcs65hW3Vl9F3yDj0y" },
 
   { id:"d3", label_en:"Day 3", label_it:"Giorno 3",
     title_en:"The Labyrinth of Vardzia", title_it:"Il labirinto di Vardzia",
     stats:{ dur:"4 h", dist:"75 km", up:"520 m", down:"1100 m" },
-    body_en:``, body_it:``, mediaUrl:"" },
+    metrics:{ distance:75, time:"4h 05m", calories:2100, elevation:520, avgSpeed:18.4, avgHR:132, avgTemp:24, humidity:47 },
+    body_en:``, body_it:``,
+    mediaUrl:"https://drive.google.com/drive/folders/1U5aWDYcJJKBlYrFDBMv86OEttzjjuQIZ" },
 
   { id:"d4", label_en:"Day 4", label_it:"Giorno 4",
     title_en:"The Rabati Fortress", title_it:"La Fortezza di Rabati",
     stats:{ dur:"4 h", dist:"65 km", up:"1000 m", down:"900 m" },
-    body_en:``, body_it:``, mediaUrl:"" },
+    metrics:{ distance:65, time:"4h 18m", calories:2300, elevation:1000, avgSpeed:15.1, avgHR:140, avgTemp:22, humidity:55 },
+    body_en:``, body_it:``,
+    mediaUrl:"https://drive.google.com/drive/folders/1rcrk5-fjIYRSAFWThjFYuw8uGvy0NaUN" },
 
-  /* ---- Day 5 populated as a live TEST (both languages + a folder link). --- */
+  /* Day 5 keeps a sample story so you can see a full day render. Clear before the trip. */
   { id:"d5", label_en:"Day 5", label_it:"Giorno 5",
     title_en:"The Goderdzi Pass (2043m)", title_it:"Il Passo di Goderdzi (2043m)",
     stats:{ dur:"5 h", dist:"70 km", up:"1350 m", down:"1800 m" },
+    metrics:null,
     body_en:`Woke up to fog sitting in the valley like it had booked the room for the week. The climb to Goderdzi was the one I'd been quietly dreading — 1350 metres of up spread across the morning — and it delivered exactly the kind of slow, grinding honesty a mountain pass is supposed to.
 
-Then the top. Then the descent: 1800 metres down the far side, switchbacks unspooling toward the Black Sea forests, and for about forty minutes I forgot I had legs at all. Best day so far. (Placeholder — I'll write the real thing from a guesthouse.)`,
-    body_it:`Mi sono svegliato con la nebbia distesa nella valle, come se avesse prenotato la stanza per tutta la settimana. La salita al Goderdzi era quella che temevo di più — 1350 metri di dislivello spalmati sulla mattinata — e ha mantenuto la promessa: quel tipo di fatica lenta e onesta che solo un passo di montagna sa regalare.
+Then the descent: 1800 metres down the far side, switchbacks unspooling toward the Black Sea forests. Best day so far. (Placeholder — I'll write the real thing from a guesthouse.)`,
+    body_it:`Mi sono svegliato con la nebbia distesa nella valle, come se avesse prenotato la stanza per tutta la settimana. La salita al Goderdzi era quella che temevo di più — 1350 metri di dislivello spalmati sulla mattinata — e ha mantenuto la promessa.
 
-Poi la cima. Poi la discesa: 1800 metri giù dall'altro versante, tornanti che si srotolano verso le foreste del Mar Nero, e per una quarantina di minuti mi sono dimenticato di avere le gambe. Il giorno più bello finora. (Testo di prova — scriverò quello vero da una guesthouse.)`,
-    mediaUrl:"https://drive.google.com/drive/folders/EXAMPLE_DAY5" },
+Poi la discesa: 1800 metri giù dall'altro versante, tornanti verso le foreste del Mar Nero. Il giorno più bello finora. (Testo di prova — scriverò quello vero da una guesthouse.)`,
+    mediaUrl:"https://drive.google.com/drive/folders/1YFZmxFbibQKI1CPsKGGY4h9nxwk0ZcE-" },
 
   { id:"d6", label_en:"Day 6", label_it:"Giorno 6",
     title_en:"The Black Sea", title_it:"Il Mar Nero",
     stats:{ dur:"2.5 h", dist:"25 km", up:"800 m", down:"900 m" },
-    body_en:``, body_it:``, mediaUrl:"" },
+    metrics:null,
+    body_en:``, body_it:``,
+    mediaUrl:"https://drive.google.com/drive/folders/1lLbmbdJTWey1juK267EtS-a4QCWefyoy" },
 
   { id:"d7", label_en:"Day 7", label_it:"Giorno 7",
     title_en:"Back to Tbilisi", title_it:"Ritorno a Tbilisi",
-    stats:null, body_en:``, body_it:``, mediaUrl:"" },
+    stats:null, body_en:``, body_it:``,
+    mediaUrl:"https://drive.google.com/drive/folders/1jLsB2gRLjzyruAEtG-IHzNsEQTqMXZ0-" },
 ];
 
 /* =====================================================================
@@ -296,12 +333,24 @@ Poi la cima. Poi la discesa: 1800 metri giù dall'altro versante, tornanti che s
 const UI = {
   en:{ mapSet:"See on the map", mapUnset:"Location not set yet",
        media:"Photos & videos — click here",
-       empty:"No entry yet — check back after this leg of the ride.",
-       cycling:"Cycling" },
+       empty:"No entry yet — check back after this leg of the ride.", cycling:"Cycling",
+       dashTitle:"How is Cosimo doing? Performing or barely surviving?",
+       dashRange:"Cumulative ·", dashEmpty:"Stats will appear here once Cosimo uploads them.",
+       glance:"At a glance —", pending:"Today's numbers will land here after the ride.",
+       chartDist:"Distance by day (km)", chartElev:"Elevation gain by day (m)",
+       totDist:"Distance", totElev:"Total ascent", totCal:"Calories", totTime:"Time in the saddle",
+       metrics:{ distance:"Distance", time:"Time", calories:"Calories", elevation:"Elevation",
+                 avgSpeed:"Avg speed", avgHR:"Avg heart rate", avgTemp:"Avg temp", humidity:"Humidity" } },
   it:{ mapSet:"Vedi sulla mappa", mapUnset:"Posizione non ancora impostata",
        media:"Foto e video — clicca qui",
-       empty:"Ancora nessun aggiornamento — torna dopo questa tappa.",
-       cycling:"In bici" }
+       empty:"Ancora nessun aggiornamento — torna dopo questa tappa.", cycling:"In bici",
+       dashTitle:"Come sta Cosimo? Alla grande o sopravvive a stento?",
+       dashRange:"Cumulativo ·", dashEmpty:"Le statistiche appariranno qui quando Cosimo le caricherà.",
+       glance:"In sintesi —", pending:"I numeri di oggi appariranno qui dopo la tappa.",
+       chartDist:"Distanza per giorno (km)", chartElev:"Dislivello per giorno (m)",
+       totDist:"Distanza", totElev:"Dislivello totale", totCal:"Calorie", totTime:"Tempo in sella",
+       metrics:{ distance:"Distanza", time:"Tempo", calories:"Calorie", elevation:"Dislivello",
+                 avgSpeed:"Vel. media", avgHR:"Freq. cardiaca", avgTemp:"Temp. media", humidity:"Umidità" } }
 };
 
 let LANG = "en";
@@ -313,17 +362,98 @@ const ICONS = {
   dist: '<polyline points="18 8 22 12 18 16"/><polyline points="6 8 2 12 6 16"/><line x1="2" y1="12" x2="22" y2="12"/>',
   up:   '<polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/>',
   down: '<polyline points="22 17 13.5 8.5 8.5 13.5 2 7"/><polyline points="16 17 22 17 22 11"/>',
-  image:'<rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/>'
+  image:'<rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/>',
+  flame:'<path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/>',
+  mountain:'<path d="m8 3 4 8 5-5 5 15H2L8 3z"/>',
+  zap:'<polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>',
+  heart:'<path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.29 1.51 4.04 3 5.5l7 7Z"/>',
+  thermometer:'<path d="M14 4v10.54a4 4 0 1 1-4 0V4a2 2 0 0 1 4 0Z"/>',
+  droplet:'<path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/>'
 };
 const icon = (name) => '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false">' + (ICONS[name] || '') + '</svg>';
 
 const esc = s => String(s).replace(/[&<>]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
 const safeUrl = u => String(u).replace(/"/g,'%22');
 
-const bodyFor = d => (d["body_"+LANG] && d["body_"+LANG].trim()) ? d["body_"+LANG]
-                    : (d["body_"+other(LANG)] || "");
-const hasContent = d =>
-  (d.body_en && d.body_en.trim()) || (d.body_it && d.body_it.trim()) || (d.mediaUrl && d.mediaUrl.trim());
+const bodyFor = d => (d["body_"+LANG] && d["body_"+LANG].trim()) ? d["body_"+LANG] : (d["body_"+other(LANG)] || "");
+/* dot / auto-open track story OR dashboard data (folders are pre-linked, so mediaUrl is always set) */
+const hasStory = d => (d.body_en && d.body_en.trim()) || (d.body_it && d.body_it.trim()) || !!d.metrics;
+
+/* ---- Dashboard (performance) ------------------------------------- */
+const num = v => Number(v) || 0;
+const parseTime = s => { s = String(s); const g = r => { const m = s.match(r); return m ? +m[1] : 0; };
+  return g(/(\d+)\s*h/) * 3600 + g(/(\d+)\s*m/) * 60 + g(/(\d+)\s*s/); };
+const fmtHM = sec => { const h = Math.floor(sec/3600), m = Math.round((sec%3600)/60); return h + 'h ' + (m<10?'0':'') + m + 'm'; };
+
+function barChart(data, colorVar){
+  const n = data.length, max = Math.max(...data.map(d => d.value), 1);
+  const barW = 38, gap = 26, W = n*barW + (n+1)*gap, H = 190, baseY = H-28, topPad = 26, maxH = baseY-topPad;
+  let bars = '';
+  data.forEach((d, i) => {
+    const x = gap + i*(barW+gap);
+    const h = Math.max((d.value/max)*maxH, 3);
+    const y = baseY - h;
+    bars += '<rect x="'+x+'" y="'+y+'" width="'+barW+'" height="'+h+'" rx="6" fill="var('+colorVar+')"/>';
+    bars += '<text x="'+(x+barW/2)+'" y="'+(y-7)+'" text-anchor="middle" class="bar-val">'+d.value+'</text>';
+    bars += '<text x="'+(x+barW/2)+'" y="'+(H-8)+'" text-anchor="middle" class="bar-lbl">'+esc(d.label)+'</text>';
+  });
+  return '<svg viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="xMidYMid meet" class="chart" role="img" aria-hidden="true">'
+       + '<line x1="0" y1="'+baseY+'" x2="'+W+'" y2="'+baseY+'" class="axis"/>' + bars + '</svg>';
+}
+
+const METRIC_DEFS = [
+  ['dist','distance','km'], ['clock','time',''], ['flame','calories','kcal'], ['mountain','elevation','m'],
+  ['zap','avgSpeed','km/h'], ['heart','avgHR','bpm'], ['thermometer','avgTemp','°C'], ['droplet','humidity','%']
+];
+function tiles(m){
+  return METRIC_DEFS.map(([ic,key,unit]) => {
+    const v = m[key];
+    if (v === undefined || v === '' || v === null) return '';
+    const u = unit ? '<span class="u"> '+unit+'</span>' : '';
+    return '<div class="tile">' + icon(ic) + '<div class="tile-v">' + esc(String(v)) + u + '</div>'
+         + '<div class="tile-l">' + esc(UI[LANG].metrics[key]) + '</div></div>';
+  }).join('');
+}
+function totCard(ic, val, unit, label){
+  const u = unit ? '<span class="u"> '+unit+'</span>' : '';
+  return '<div class="tot">' + icon(ic) + '<div class="tot-v">' + esc(String(val)) + u + '</div>'
+       + '<div class="tot-l">' + esc(label) + '</div></div>';
+}
+function renderDashboard(d){
+  if (!d.stats) return '';                 // only cycling days (2-6) carry a dashboard
+  const T = UI[LANG], di = days.indexOf(d);
+  const range = days.filter((x, idx) => idx <= di && x.metrics);   // cumulative: days 2..current WITH data
+  let html = '<div class="dash-sep"><span></span><i></i><span></span></div>';
+  html += '<h3 class="dash-title">' + esc(T.dashTitle) + '</h3>';
+  if (!range.length) return html + '<p class="dash-sub">' + esc(T.dashEmpty) + '</p>';
+  html += '<p class="dash-sub">' + esc(T.dashRange) + ' ' + esc(range[0].id.toUpperCase()) + ' → ' + esc(range[range.length-1].id.toUpperCase()) + '</p>';
+
+  const tDist = range.reduce((a,x) => a + num(x.metrics.distance), 0);
+  const tElev = range.reduce((a,x) => a + num(x.metrics.elevation), 0);
+  const tCal  = range.reduce((a,x) => a + num(x.metrics.calories), 0);
+  const tSec  = range.reduce((a,x) => a + parseTime(x.metrics.time), 0);
+  html += '<div class="dash-totals">'
+        + totCard('dist', tDist, 'km', T.totDist)
+        + totCard('mountain', tElev, 'm', T.totElev)
+        + totCard('flame', tCal, 'kcal', T.totCal)
+        + totCard('clock', fmtHM(tSec), '', T.totTime)
+        + '</div>';
+
+  const distData = range.map(x => ({ label: x.id.toUpperCase(), value: num(x.metrics.distance) }));
+  const elevData = range.map(x => ({ label: x.id.toUpperCase(), value: num(x.metrics.elevation) }));
+  html += '<div class="dash-charts">'
+        + '<div class="chart-card"><p class="chart-t">' + esc(T.chartDist) + '</p>' + barChart(distData, '--ember') + '</div>'
+        + '<div class="chart-card"><p class="chart-t">' + esc(T.chartElev) + '</p>' + barChart(elevData, '--lagoon-ink') + '</div>'
+        + '</div>';
+
+  if (d.metrics){
+    html += '<p class="dash-glance-t">' + esc(T.glance) + ' ' + esc(d['label_'+LANG]) + '</p>';
+    html += '<div class="dash-grid">' + tiles(d.metrics) + '</div>';
+  } else {
+    html += '<p class="dash-pending">' + esc(T.pending) + '</p>';
+  }
+  return html;
+}
 
 const track = document.getElementById('routeTrack');
 const panel = document.getElementById('panel');
@@ -350,13 +480,13 @@ function render(d){
   if (d.mediaUrl && d.mediaUrl.trim()){
     parts.push('<div class="media"><a class="media-btn" href="' + safeUrl(d.mediaUrl) + '" target="_blank" rel="noopener">' + icon('image') + ' ' + esc(UI[LANG].media) + '</a></div>');
   }
+  parts.push(renderDashboard(d));   /* performance dashboard (cycling days only) */
   return parts.join('');
 }
 
-/* build tabs once */
 days.forEach((d, i) => {
   const b = document.createElement('button');
-  b.className = 'stop' + (hasContent(d) ? ' has-content' : '');
+  b.className = 'stop' + (hasStory(d) ? ' has-content' : '');
   b.setAttribute('role','tab');
   b.setAttribute('aria-selected','false');
   b.id = 'tab-' + d.id;
@@ -408,7 +538,10 @@ function setMapLabel(){
 function setLang(l){
   LANG = l;
   document.documentElement.lang = l;
-  document.querySelectorAll('[data-lang]').forEach(el => { el.style.display = (el.getAttribute('data-lang') === l) ? '' : 'none'; });
+  /* show the active language, hide the other — via a class so it always overrides */
+  document.querySelectorAll('[data-lang]').forEach(el => {
+    el.classList.toggle('is-hidden', el.getAttribute('data-lang') !== l);
+  });
   document.querySelectorAll('.lang-btn').forEach(b => {
     const on = b.getAttribute('data-setlang') === l;
     b.classList.toggle('active', on);
@@ -422,14 +555,13 @@ function setLang(l){
 document.querySelectorAll('.lang-btn').forEach(b =>
   b.addEventListener('click', () => setLang(b.getAttribute('data-setlang'))));
 
-/* auto-open latest day with content; else Prep */
 (function autoOpen(){
   let target = 0;
-  for (let i = days.length - 1; i >= 0; i--){ if (hasContent(days[i])){ target = i; break; } }
+  for (let i = days.length - 1; i >= 0; i--){ if (hasStory(days[i])){ target = i; break; } }
   active = target;
 })();
 
-setLang("en");   // sets labels, map, and renders the active day
+setLang("en");
 </script>
 </body>
 </html>
