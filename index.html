@@ -152,6 +152,23 @@
     .dash-grid{ grid-template-columns:repeat(2,1fr); }
   }
 
+  /* ---- Reader reactions ("Rate the day") --------------------------- */
+  .rate-sep{ height:1px; background:var(--line); margin:40px 0 22px; }
+  .rate-title{ font-family:var(--display); font-weight:800; font-size:clamp(20px,3.4vw,26px); letter-spacing:-.02em; color:var(--ink); margin:0 0 16px; }
+  .rate-row{ display:flex; flex-wrap:wrap; gap:10px; }
+  .rate-btn{ display:flex; flex-direction:column; align-items:center; gap:6px; min-width:92px; flex:1 1 92px;
+    background:var(--card); border:1.5px solid var(--line); border-radius:14px; padding:14px 10px; cursor:pointer;
+    transition:transform .15s ease, border-color .15s ease, background .15s ease; -webkit-tap-highlight-color:transparent; touch-action:manipulation; }
+  .rate-btn:hover:not(:disabled){ transform:translateY(-2px); border-color:var(--lagoon-ink); }
+  .rate-btn.voted{ border-color:var(--ember); background:#FFF3EE; }
+  .rate-btn:disabled{ cursor:default; opacity:.9; }
+  .rate-btn:focus-visible{ outline:3px solid var(--lagoon-ink); outline-offset:2px; }
+  .rate-emoji{ font-size:24px; line-height:1; }
+  .rate-lbl{ font-family:var(--mono); font-size:11px; letter-spacing:.02em; color:var(--muted); text-align:center; line-height:1.25; }
+  .rate-count{ font-family:var(--display); font-weight:800; font-size:18px; color:var(--ink); }
+  .rate-note{ font-family:var(--mono); font-size:11px; letter-spacing:.05em; color:var(--muted); margin:12px 0 0; }
+  @media (max-width:520px){ .rate-btn{ min-width:0; flex:1 1 28%; } }
+
   a:focus-visible, .media-btn:focus-visible, .map-btn:focus-visible{ outline:3px solid var(--lagoon-ink); outline-offset:3px; }
 
   @media (prefers-reduced-motion: no-preference){
@@ -262,6 +279,10 @@ const TRIP = {
   mapUrl: ""
 };
 
+/* Reader reactions — paste your Google Apps Script web-app URL here to switch voting ON.
+   (Setup recipe is in the chat.) Left "" = buttons show but stay inert. */
+const VOTE_ENDPOINT = "";
+
 const days = [
 
   { id:"prep", label_en:"Prep", label_it:"Prep",
@@ -343,6 +364,7 @@ const UI = {
        glance:"At a glance —", pending:"Today's numbers will land here after the ride.",
        chartDist:"Distance by day (km)", chartElev:"Elevation gain by day (m)",
        totDist:"Distance", totElev:"Total ascent", totCal:"Calories", totTime:"Time in the saddle",
+       rateTitle:"Rate the day", rateNote:"One vote per day · anonymous",
        metrics:{ distance:"Distance", time:"Time", calories:"Calories", elevation:"Elevation",
                  avgSpeed:"Avg speed", avgHR:"Avg heart rate", avgTemp:"Avg temp", humidity:"Humidity" } },
   it:{ mapSet:"Vedi sulla mappa", mapUnset:"Posizione non ancora impostata",
@@ -353,6 +375,7 @@ const UI = {
        glance:"In sintesi —", pending:"I numeri di oggi appariranno qui dopo la tappa.",
        chartDist:"Distanza per giorno (km)", chartElev:"Dislivello per giorno (m)",
        totDist:"Distanza", totElev:"Dislivello totale", totCal:"Calorie", totTime:"Tempo in sella",
+       rateTitle:"Vota la giornata", rateNote:"Un voto al giorno · anonimo",
        metrics:{ distance:"Distanza", time:"Tempo", calories:"Calorie", elevation:"Dislivello",
                  avgSpeed:"Vel. media", avgHR:"Freq. cardiaca", avgTemp:"Temp. media", humidity:"Umidità" } }
 };
@@ -462,6 +485,69 @@ function renderDashboard(d){
   return html;
 }
 
+/* ---- Reader reactions ("Rate the day") --------------------------- */
+const REACTIONS = [
+  { key:"super",    emoji:"🤩", en:"Super",                  it:"Super" },
+  { key:"nice",     emoji:"😊", en:"Nice",                   it:"Bello" },
+  { key:"meh",      emoji:"😐", en:"Nothing special",        it:"Niente di che" },
+  { key:"why",      emoji:"🤨", en:"Why are you doing this?", it:"Perché lo fai?" },
+  { key:"terrible", emoji:"💀", en:"Terrible",               it:"Terribile" },
+];
+
+function renderReactions(d){
+  const T = UI[LANG];
+  let html = '<div class="rate-sep"></div><p class="rate-title">' + esc(T.rateTitle) + '</p><div class="rate-row">';
+  REACTIONS.forEach(r => {
+    html += '<button type="button" class="rate-btn" data-day="' + esc(d.id) + '" data-reaction="' + r.key + '">'
+          + '<span class="rate-emoji" aria-hidden="true">' + r.emoji + '</span>'
+          + '<span class="rate-lbl">' + esc(r[LANG]) + '</span>'
+          + '<span class="rate-count" id="cnt-' + d.id + '-' + r.key + '">–</span>'
+          + '</button>';
+  });
+  return html + '</div><p class="rate-note">' + esc(T.rateNote) + '</p>';
+}
+
+function votedKey(dayId){ try{ return localStorage.getItem("voted_" + dayId); }catch(e){ return null; } }
+function applyVotedState(dayId){
+  const v = votedKey(dayId);
+  if(!v) return;
+  document.querySelectorAll('.rate-btn[data-day="' + dayId + '"]').forEach(b => {
+    b.disabled = true;
+    if(b.getAttribute("data-reaction") === v) b.classList.add("voted");
+  });
+}
+function updateCounts(dayId, counts){
+  if(!counts) return;
+  REACTIONS.forEach(r => {
+    const el = document.getElementById("cnt-" + dayId + "-" + r.key);
+    if(el) el.textContent = (counts[r.key] != null ? counts[r.key] : 0);
+  });
+}
+function jsonp(url){
+  return new Promise((resolve, reject) => {
+    const cb = "__cb_" + Math.random().toString(36).slice(2);
+    const s = document.createElement("script");
+    window[cb] = data => { resolve(data); try{ delete window[cb]; }catch(e){} s.remove(); };
+    s.onerror = () => { reject(new Error("jsonp")); try{ delete window[cb]; }catch(e){} s.remove(); };
+    s.src = url + (url.indexOf("?") >= 0 ? "&" : "?") + "callback=" + cb;
+    document.body.appendChild(s);
+  });
+}
+function loadCounts(dayId){
+  if(!VOTE_ENDPOINT) return;
+  jsonp(VOTE_ENDPOINT + "?action=get&day=" + encodeURIComponent(dayId))
+    .then(res => updateCounts(dayId, res && res.counts)).catch(()=>{});
+}
+function vote(dayId, reaction){
+  if(!VOTE_ENDPOINT || votedKey(dayId)) return;         // no backend, or already voted today
+  try{ localStorage.setItem("voted_" + dayId, reaction); }catch(e){}
+  applyVotedState(dayId);
+  const el = document.getElementById("cnt-" + dayId + "-" + reaction);   // optimistic +1
+  if(el){ const n = parseInt(el.textContent, 10); el.textContent = (isNaN(n) ? 0 : n) + 1; }
+  jsonp(VOTE_ENDPOINT + "?action=vote&day=" + encodeURIComponent(dayId) + "&reaction=" + encodeURIComponent(reaction))
+    .then(res => updateCounts(dayId, res && res.counts)).catch(()=>{});
+}
+
 const track = document.getElementById('routeTrack');
 const panel = document.getElementById('panel');
 let active = 0;
@@ -488,6 +574,7 @@ function render(d){
     parts.push('<div class="media"><a class="media-btn" href="' + safeUrl(d.mediaUrl) + '" target="_blank" rel="noopener">' + icon('image') + ' ' + esc(UI[LANG].media) + '</a></div>');
   }
   parts.push(renderDashboard(d));   /* performance dashboard (cycling days only) */
+  parts.push(renderReactions(d));   /* "Rate the day" — every day */
   return parts.join('');
 }
 
@@ -527,6 +614,7 @@ function select(i, focus){
   panel.innerHTML = render(d);
   panel.classList.remove('reveal'); void panel.offsetWidth; panel.classList.add('reveal');
   track.children[i].scrollIntoView({ inline:'center', block:'nearest', behavior:'smooth' });
+  loadCounts(d.id); applyVotedState(d.id);   /* reactions: fetch totals + reflect prior vote */
 }
 
 function setMapLabel(){
@@ -561,6 +649,12 @@ function setLang(l){
 
 document.querySelectorAll('.lang-btn').forEach(b =>
   b.addEventListener('click', () => setLang(b.getAttribute('data-setlang'))));
+
+/* reaction clicks (delegated, since the panel re-renders on every day switch) */
+panel.addEventListener('click', e => {
+  const btn = e.target.closest('.rate-btn');
+  if (btn && !btn.disabled) vote(btn.getAttribute('data-day'), btn.getAttribute('data-reaction'));
+});
 
 (function autoOpen(){
   let target = 0;
