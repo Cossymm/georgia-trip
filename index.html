@@ -127,6 +127,10 @@
   .tot-v .u, .tile-v .u{ font-family:var(--mono); font-weight:400; font-size:12px; margin-left:3px; }
   .tot-v .u{ color:var(--lagoon); }
   .tot-l{ font-family:var(--mono); font-size:10.5px; letter-spacing:.08em; text-transform:uppercase; color:rgba(237,244,241,.62); }
+  .dash-range{ grid-column:1 / -1; display:flex; align-items:center; gap:9px;
+    font-family:var(--mono); font-size:13.5px; font-weight:700; letter-spacing:.09em; text-transform:uppercase;
+    color:var(--lagoon); padding-bottom:14px; border-bottom:1px solid rgba(237,244,241,.15); }
+  .dash-range .ic{ width:17px; height:17px; color:var(--lagoon); }
   .dash-charts{ display:grid; grid-template-columns:1fr 1fr; gap:14px; margin:20px 0; }
   .chart-card{ background:var(--card); border:1px solid var(--line); border-radius:14px; padding:16px; }
   .chart-t{ font-family:var(--mono); font-size:12px; letter-spacing:.05em; text-transform:uppercase; color:var(--lagoon-ink); margin:0 0 6px; }
@@ -225,7 +229,7 @@
     <div class="callout">
       <svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><line x1="12" y1="5" x2="12" y2="19"/><polyline points="19 12 12 19 5 12"/></svg>
       <p data-lang="en">Don't miss a day! Click the timeline below for daily updates, including photos, short clips, and more…</p>
-      <p class="is-hidden" data-lang="it">Non perderti un giorno! Clicca sul percorso qui sotto per gli aggiornamenti quotidiani: foto, brevi clip e altro ancora…</p>
+      <p class="is-hidden" data-lang="it">Non perderti neanche un giorno! Clicca sul percorso qui sotto per gli aggiornamenti quotidiani: foto, brevi clip e altro ancora…</p>
     </div>
 
     <h2 class="where-q" data-lang="en">Where is Cosimo?</h2>
@@ -344,7 +348,7 @@ const UI = {
   it:{ mapSet:"Vedi sulla mappa", mapUnset:"Posizione non ancora impostata",
        media:"Foto e video — clicca qui",
        empty:"Ancora nessun aggiornamento — torna dopo questa tappa.", cycling:"In bici",
-       dashTitle:"Come sta Cosimo? Alla grande o sopravvive a stento?",
+       dashTitle:"Come sta andando Cosimo? Alla grande o sopravvive a stento?",
        dashRange:"Cumulativo ·", dashEmpty:"Le statistiche appariranno qui quando Cosimo le caricherà.",
        glance:"In sintesi —", pending:"I numeri di oggi appariranno qui dopo la tappa.",
        chartDist:"Distanza per giorno (km)", chartElev:"Dislivello per giorno (m)",
@@ -368,7 +372,8 @@ const ICONS = {
   zap:'<polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>',
   heart:'<path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.29 1.51 4.04 3 5.5l7 7Z"/>',
   thermometer:'<path d="M14 4v10.54a4 4 0 1 1-4 0V4a2 2 0 0 1 4 0Z"/>',
-  droplet:'<path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/>'
+  droplet:'<path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/>',
+  layers:'<polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/>'
 };
 const icon = (name) => '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false">' + (ICONS[name] || '') + '</svg>';
 
@@ -381,6 +386,7 @@ const hasStory = d => (d.body_en && d.body_en.trim()) || (d.body_it && d.body_it
 
 /* ---- Dashboard (performance) ------------------------------------- */
 const num = v => Number(v) || 0;
+const dayTag = x => (LANG === "en" ? "D" : "G") + x.id.slice(1);   /* d2 -> "D2" (en) / "G2" (it) */
 const parseTime = s => { s = String(s); const g = r => { const m = s.match(r); return m ? +m[1] : 0; };
   return g(/(\d+)\s*h/) * 3600 + g(/(\d+)\s*m/) * 60 + g(/(\d+)\s*s/); };
 const fmtHM = sec => { const h = Math.floor(sec/3600), m = Math.round((sec%3600)/60); return h + 'h ' + (m<10?'0':'') + m + 'm'; };
@@ -426,21 +432,22 @@ function renderDashboard(d){
   let html = '<div class="dash-sep"><span></span><i></i><span></span></div>';
   html += '<h3 class="dash-title">' + esc(T.dashTitle) + '</h3>';
   if (!range.length) return html + '<p class="dash-sub">' + esc(T.dashEmpty) + '</p>';
-  html += '<p class="dash-sub">' + esc(T.dashRange) + ' ' + esc(range[0].id.toUpperCase()) + ' → ' + esc(range[range.length-1].id.toUpperCase()) + '</p>';
+  const rangeLabel = esc(T.dashRange) + ' ' + esc(dayTag(range[0])) + ' → ' + esc(dayTag(range[range.length-1]));
 
   const tDist = range.reduce((a,x) => a + num(x.metrics.distance), 0);
   const tElev = range.reduce((a,x) => a + num(x.metrics.elevation), 0);
   const tCal  = range.reduce((a,x) => a + num(x.metrics.calories), 0);
   const tSec  = range.reduce((a,x) => a + parseTime(x.metrics.time), 0);
   html += '<div class="dash-totals">'
+        + '<div class="dash-range">' + icon('layers') + '<span>' + rangeLabel + '</span></div>'
         + totCard('dist', tDist, 'km', T.totDist)
         + totCard('mountain', tElev, 'm', T.totElev)
         + totCard('flame', tCal, 'kcal', T.totCal)
         + totCard('clock', fmtHM(tSec), '', T.totTime)
         + '</div>';
 
-  const distData = range.map(x => ({ label: x.id.toUpperCase(), value: num(x.metrics.distance) }));
-  const elevData = range.map(x => ({ label: x.id.toUpperCase(), value: num(x.metrics.elevation) }));
+  const distData = range.map(x => ({ label: dayTag(x), value: num(x.metrics.distance) }));
+  const elevData = range.map(x => ({ label: dayTag(x), value: num(x.metrics.elevation) }));
   html += '<div class="dash-charts">'
         + '<div class="chart-card"><p class="chart-t">' + esc(T.chartDist) + '</p>' + barChart(distData, '--ember') + '</div>'
         + '<div class="chart-card"><p class="chart-t">' + esc(T.chartElev) + '</p>' + barChart(elevData, '--lagoon-ink') + '</div>'
