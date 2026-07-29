@@ -167,6 +167,8 @@
   .rate-lbl{ font-family:var(--mono); font-size:11px; letter-spacing:.02em; color:var(--muted); text-align:center; line-height:1.25; }
   .rate-count{ font-family:var(--display); font-weight:800; font-size:18px; color:var(--ink); }
   .rate-note{ font-family:var(--mono); font-size:11px; letter-spacing:.05em; color:var(--muted); margin:12px 0 0; }
+  .rate-cta{ font-family:var(--display); font-weight:800; font-size:clamp(17px,2.6vw,21px); line-height:1.4; letter-spacing:-.01em; color:var(--ink); text-align:center; margin:30px auto 0; max-width:36ch; }
+  .rate-cta .wa{ color:var(--lagoon-ink); }
   @media (max-width:520px){ .rate-btn{ min-width:0; flex:1 1 28%; } }
 
   a:focus-visible, .media-btn:focus-visible, .map-btn:focus-visible{ outline:3px solid var(--lagoon-ink); outline-offset:3px; }
@@ -365,6 +367,7 @@ const UI = {
        chartDist:"Distance by day (km)", chartElev:"Elevation gain by day (m)",
        totDist:"Distance", totElev:"Total ascent", totCal:"Calories", totTime:"Time in the saddle",
        rateTitle:"Rate the day", rateNote:"One vote per day · anonymous",
+       rateCta:"If you want to leave a comment, just drop me a message via WhatsApp 😉",
        metrics:{ distance:"Distance", time:"Time", calories:"Calories", elevation:"Elevation",
                  avgSpeed:"Avg speed", avgHR:"Avg heart rate", avgTemp:"Avg temp", humidity:"Humidity" } },
   it:{ mapSet:"Vedi sulla mappa", mapUnset:"Posizione non ancora impostata",
@@ -376,6 +379,7 @@ const UI = {
        chartDist:"Distanza per giorno (km)", chartElev:"Dislivello per giorno (m)",
        totDist:"Distanza", totElev:"Dislivello totale", totCal:"Calorie", totTime:"Tempo in sella",
        rateTitle:"Vota la giornata", rateNote:"Un voto al giorno · anonimo",
+       rateCta:"Se vuoi lasciare un commento, mandami un messaggio su WhatsApp 😉",
        metrics:{ distance:"Distanza", time:"Tempo", calories:"Calorie", elevation:"Dislivello",
                  avgSpeed:"Vel. media", avgHR:"Freq. cardiaca", avgTemp:"Temp. media", humidity:"Umidità" } }
 };
@@ -504,7 +508,9 @@ function renderReactions(d){
           + '<span class="rate-count" id="cnt-' + d.id + '-' + r.key + '">–</span>'
           + '</button>';
   });
-  return html + '</div><p class="rate-note">' + esc(T.rateNote) + '</p>';
+  html += '</div><p class="rate-note">' + esc(T.rateNote) + '</p>';
+  html += '<p class="rate-cta">' + esc(T.rateCta).replace('WhatsApp', '<span class="wa">WhatsApp</span>') + '</p>';
+  return html;
 }
 
 function votedKey(dayId){ try{ return localStorage.getItem("voted_" + dayId); }catch(e){ return null; } }
