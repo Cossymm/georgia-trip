@@ -629,7 +629,7 @@ days.forEach((d, i) => {
   b.setAttribute('aria-selected','false');
   b.id = 'tab-' + d.id;
   b.innerHTML = '<span class="node" aria-hidden="true"></span><span class="lbl"></span>';
-  b.addEventListener('click', () => select(i));
+  b.addEventListener('click', () => select(i, false, true));
   b.addEventListener('keydown', onKey);
   track.appendChild(b);
 });
@@ -645,7 +645,7 @@ function onKey(e){
   if (e.key === 'End'){ e.preventDefault(); select(days.length-1, true); }
 }
 
-function select(i, focus){
+function select(i, focus, scroll){
   active = i;
   const d = days[i];
   [...track.children].forEach((el, idx) => {
@@ -657,7 +657,7 @@ function select(i, focus){
   panel.setAttribute('aria-labelledby', 'tab-' + d.id);
   panel.innerHTML = render(d);
   panel.classList.remove('reveal'); void panel.offsetWidth; panel.classList.add('reveal');
-  track.children[i].scrollIntoView({ inline:'center', block:'nearest', behavior:'smooth' });
+  if (focus || scroll) track.children[i].scrollIntoView({ inline:'center', block:'nearest', behavior:'smooth' });
   loadCounts(d.id); applyVotedState(d.id);   /* reactions: fetch totals + reflect prior vote */
 }
 
