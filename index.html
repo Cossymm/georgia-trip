@@ -281,9 +281,10 @@ const TRIP = {
   mapUrl: ""
 };
 
-/* Reader reactions — paste your Google Apps Script web-app URL here to switch voting ON.
-   (Setup recipe is in the chat.) Left "" = buttons show but stay inert. */
-const VOTE_ENDPOINT = "https://script.google.com/macros/s/AKfycbzVVHZG-us3I1B5MmgwfYXlPS6mFfAUiRKsMy8dYBu13DPsLf0oh8ofGbJ-sM0qH0rocw/exec";
+/* Google Apps Script web-app URL — powers BOTH the daily content (stories, map,
+   dashboard numbers) AND the reader votes. This is the /exec link from
+   Deploy → Manage deployments. Leave "" to run purely on the hardcoded text below. */
+const ENDPOINT = "https://script.google.com/macros/s/AKfycbzVVHZG-us3I1B5MmgwfYXlPS6mFfAUiRKsMy8dYBu13DPsLf0oh8ofGbJ-sM0qH0rocw/exec";
 
 const days = [
 
@@ -305,39 +306,33 @@ const days = [
   { id:"d2", label_en:"Day 2", label_it:"Giorno 2",
     title_en:"To Lake Paravani", title_it:"Verso il Lago Paravani",
     stats:{ dur:"5.5 h", dist:"70 km", up:"1200 m", down:"800 m" },
-    /* metrics = the performance-dashboard data you upload per day.
+    /* metrics = the performance-dashboard data, now pulled from the Google Sheet.
        Shape: { distance:km, time:"Xh Ym", calories:kcal, elevation:m,
                 avgSpeed:km/h, avgHR:bpm, avgTemp:°C, humidity:% }
-       Set metrics:null until you have a day's numbers. (Days 2-4 below hold DUMMY test data.) */
-    metrics:{ distance:70, time:"5h 12m", calories:2450, elevation:1200, avgSpeed:15.2, avgHR:138, avgTemp:19, humidity:58 },
+       Left null here; the sheet fills it. */
+    metrics:null,
     body_en:``, body_it:``,
     mediaUrl:"https://drive.google.com/drive/folders/1P4MVZs1V6o3pxAPcs65hW3Vl9F3yDj0y" },
 
   { id:"d3", label_en:"Day 3", label_it:"Giorno 3",
     title_en:"The Labyrinth of Vardzia", title_it:"Il labirinto di Vardzia",
     stats:{ dur:"4 h", dist:"75 km", up:"520 m", down:"1100 m" },
-    metrics:{ distance:75, time:"4h 05m", calories:2100, elevation:520, avgSpeed:18.4, avgHR:132, avgTemp:24, humidity:47 },
+    metrics:null,
     body_en:``, body_it:``,
     mediaUrl:"https://drive.google.com/drive/folders/1U5aWDYcJJKBlYrFDBMv86OEttzjjuQIZ" },
 
   { id:"d4", label_en:"Day 4", label_it:"Giorno 4",
     title_en:"The Rabati Fortress", title_it:"La Fortezza di Rabati",
     stats:{ dur:"4 h", dist:"65 km", up:"1000 m", down:"900 m" },
-    metrics:{ distance:65, time:"4h 18m", calories:2300, elevation:1000, avgSpeed:15.1, avgHR:140, avgTemp:22, humidity:55 },
+    metrics:null,
     body_en:``, body_it:``,
     mediaUrl:"https://drive.google.com/drive/folders/1rcrk5-fjIYRSAFWThjFYuw8uGvy0NaUN" },
 
-  /* Day 5 keeps a sample story so you can see a full day render. Clear before the trip. */
   { id:"d5", label_en:"Day 5", label_it:"Giorno 5",
     title_en:"The Goderdzi Pass (2043m)", title_it:"Il Passo di Goderdzi (2043m)",
     stats:{ dur:"5 h", dist:"70 km", up:"1350 m", down:"1800 m" },
     metrics:null,
-    body_en:`Woke up to fog sitting in the valley like it had booked the room for the week. The climb to Goderdzi was the one I'd been quietly dreading — 1350 metres of up spread across the morning — and it delivered exactly the kind of slow, grinding honesty a mountain pass is supposed to.
-
-Then the descent: 1800 metres down the far side, switchbacks unspooling toward the Black Sea forests. Best day so far. (Placeholder — I'll write the real thing from a guesthouse.)`,
-    body_it:`Mi sono svegliato con la nebbia distesa nella valle, come se avesse prenotato la stanza per tutta la settimana. La salita al Goderdzi era quella che temevo di più — 1350 metri di dislivello spalmati sulla mattinata — e ha mantenuto la promessa.
-
-Poi la discesa: 1800 metri giù dall'altro versante, tornanti verso le foreste del Mar Nero. Il giorno più bello finora. (Testo di prova — scriverò quello vero da una guesthouse.)`,
+    body_en:``, body_it:``,
     mediaUrl:"https://drive.google.com/drive/folders/1YFZmxFbibQKI1CPsKGGY4h9nxwk0ZcE-" },
 
   { id:"d6", label_en:"Day 6", label_it:"Giorno 6",
@@ -533,24 +528,27 @@ function jsonp(url){
   return new Promise((resolve, reject) => {
     const cb = "__cb_" + Math.random().toString(36).slice(2);
     const s = document.createElement("script");
-    window[cb] = data => { resolve(data); try{ delete window[cb]; }catch(e){} s.remove(); };
-    s.onerror = () => { reject(new Error("jsonp")); try{ delete window[cb]; }catch(e){} s.remove(); };
+    let done = false;
+    const cleanup = () => { try{ delete window[cb]; }catch(e){} clearTimeout(timer); s.remove(); };
+    const timer = setTimeout(() => { if(!done){ done = true; cleanup(); reject(new Error("timeout")); } }, 12000);
+    window[cb] = data => { if(done) return; done = true; cleanup(); resolve(data); };
+    s.onerror = () => { if(done) return; done = true; cleanup(); reject(new Error("jsonp")); };
     s.src = url + (url.indexOf("?") >= 0 ? "&" : "?") + "callback=" + cb;
     document.body.appendChild(s);
   });
 }
 function loadCounts(dayId){
-  if(!VOTE_ENDPOINT) return;
-  jsonp(VOTE_ENDPOINT + "?action=get&day=" + encodeURIComponent(dayId))
+  if(!ENDPOINT) return;
+  jsonp(ENDPOINT + "?action=get&day=" + encodeURIComponent(dayId))
     .then(res => updateCounts(dayId, res && res.counts)).catch(()=>{});
 }
 function vote(dayId, reaction){
-  if(!VOTE_ENDPOINT || votedKey(dayId)) return;         // no backend, or already voted today
+  if(!ENDPOINT || votedKey(dayId)) return;         // no backend, or already voted today
   try{ localStorage.setItem("voted_" + dayId, reaction); }catch(e){}
   applyVotedState(dayId);
   const el = document.getElementById("cnt-" + dayId + "-" + reaction);   // optimistic +1
   if(el){ const n = parseInt(el.textContent, 10); el.textContent = (isNaN(n) ? 0 : n) + 1; }
-  jsonp(VOTE_ENDPOINT + "?action=vote&day=" + encodeURIComponent(dayId) + "&reaction=" + encodeURIComponent(reaction))
+  jsonp(ENDPOINT + "?action=vote&day=" + encodeURIComponent(dayId) + "&reaction=" + encodeURIComponent(reaction))
     .then(res => updateCounts(dayId, res && res.counts)).catch(()=>{});
 }
 
@@ -662,13 +660,53 @@ panel.addEventListener('click', e => {
   if (btn && !btn.disabled) vote(btn.getAttribute('data-day'), btn.getAttribute('data-reaction'));
 });
 
-(function autoOpen(){
+function pickAutoOpen(){
   let target = 0;
   for (let i = days.length - 1; i >= 0; i--){ if (hasStory(days[i])){ target = i; break; } }
-  active = target;
-})();
+  return target;
+}
 
+/* Repaint the lagoon "has content" dots — needed after the sheet merge, since
+   which days have content can change once real stories/metrics arrive. */
+function refreshDots(){
+  [...track.children].forEach((el, i) => {
+    el.classList.toggle('has-content', !!hasStory(days[i]));
+  });
+}
+
+/* ---- Pull daily content from the Google Sheet (via the Apps Script) --------
+   Merge is per-FIELD: a blank cell in the sheet means "no update", so it never
+   wipes the hardcoded fallback text. A filled cell wins. */
+function loadContent(){
+  if (!ENDPOINT) return;                       // no backend → run on hardcoded text
+  const byId = {};
+  days.forEach(d => { byId[d.id] = d; });
+  jsonp(ENDPOINT + "?action=content&t=" + Date.now())
+    .then(res => {
+      if (!res || res.ok === false) return;
+      if (typeof res.mapUrl === "string" && res.mapUrl.trim()){
+        TRIP.mapUrl = res.mapUrl.trim();
+      }
+      const sheetDays = res.days || {};
+      Object.keys(sheetDays).forEach(id => {
+        const d = byId[id];
+        if (!d) return;                        // sheet row for a day the page doesn't list → ignore
+        const src = sheetDays[id] || {};
+        if (typeof src.body_en === "string" && src.body_en.trim()) d.body_en = src.body_en;
+        if (typeof src.body_it === "string" && src.body_it.trim()) d.body_it = src.body_it;
+        if (src.metrics && typeof src.metrics === "object") d.metrics = src.metrics;
+      });
+      refreshDots();
+      setMapLabel();
+      active = pickAutoOpen();
+      select(active);
+    })
+    .catch(() => { /* offline / slow: page already shows hardcoded fallback, so do nothing */ });
+}
+
+active = pickAutoOpen();
 setLang("en");
+loadContent();
 </script>
 </body>
 </html>
