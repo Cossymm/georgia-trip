@@ -367,7 +367,7 @@ const UI = {
                  avgSpeed:"Avg speed", avgHR:"Avg heart rate", avgTemp:"Avg temp", humidity:"Humidity" } },
   it:{ mapSet:"Vedi sulla mappa", mapUnset:"Posizione non ancora impostata",
        media:"Foto e video — clicca qui",
-       empty:"Ancora nessun aggiornamento — torna dopo questa tappa.", cycling:"In bici",
+       empty:"Ancora nessun aggiornamento — torna più tardi.", cycling:"In bici",
        dashTitle:"Come sta andando Cosimo? Alla grande o sopravvive a stento?",
        dashRange:"Cumulativo ·", dashEmpty:"Le statistiche appariranno qui quando Cosimo le caricherà.",
        glance:"In sintesi —", pending:"I numeri di oggi appariranno qui dopo la tappa.",
@@ -508,13 +508,25 @@ function renderReactions(d){
   return html;
 }
 
-function votedKey(dayId){ try{ return localStorage.getItem("voted_" + dayId); }catch(e){ return null; } }
+/* Bump this ("v1" -> "v2" -> ...) to reset EVERYONE's votes at once.
+   Vote flags are stored per-browser as voted_<version>_<dayId>; a new version
+   means no browser has a matching flag, so all testers start fresh. */
+const VOTE_VERSION = "v1";
+const voteStoreKey = dayId => "voted_" + VOTE_VERSION + "_" + dayId;
+
+function votedKey(dayId){ try{ return localStorage.getItem(voteStoreKey(dayId)); }catch(e){ return null; } }
+function setVoted(dayId, reaction){
+  try{
+    if (reaction) localStorage.setItem(voteStoreKey(dayId), reaction);
+    else localStorage.removeItem(voteStoreKey(dayId));
+  }catch(e){}
+}
+/* Reflect the current vote: highlight the chosen button, clear the rest.
+   Buttons stay ENABLED so a reader can un-vote or switch. */
 function applyVotedState(dayId){
   const v = votedKey(dayId);
-  if(!v) return;
   document.querySelectorAll('.rate-btn[data-day="' + dayId + '"]').forEach(b => {
-    b.disabled = true;
-    if(b.getAttribute("data-reaction") === v) b.classList.add("voted");
+    b.classList.toggle("voted", b.getAttribute("data-reaction") === v);
   });
 }
 function updateCounts(dayId, counts){
@@ -537,17 +549,45 @@ function jsonp(url){
     document.body.appendChild(s);
   });
 }
+/* Optimistic count nudge in the UI while the script catches up. */
+function bumpCount(dayId, reaction, delta){
+  const el = document.getElementById("cnt-" + dayId + "-" + reaction);
+  if(!el) return;
+  const n = parseInt(el.textContent, 10);
+  el.textContent = Math.max(0, (isNaN(n) ? 0 : n) + delta);
+}
 function loadCounts(dayId){
   if(!ENDPOINT) return;
   jsonp(ENDPOINT + "?action=get&day=" + encodeURIComponent(dayId))
     .then(res => updateCounts(dayId, res && res.counts)).catch(()=>{});
 }
+/* One handler for all three cases:
+     click your current vote  -> un-vote (decrement)
+     click a different one     -> switch  (decrement old, increment new)
+     click with no prior vote  -> vote    (increment)
+   Server truth from the last call overwrites the optimistic numbers. */
 function vote(dayId, reaction){
-  if(!ENDPOINT || votedKey(dayId)) return;         // no backend, or already voted today
-  try{ localStorage.setItem("voted_" + dayId, reaction); }catch(e){}
+  if(!ENDPOINT) return;
+  const prev = votedKey(dayId);
+
+  if (prev === reaction){                       // --- UN-VOTE ---
+    setVoted(dayId, null);
+    applyVotedState(dayId);
+    bumpCount(dayId, reaction, -1);
+    jsonp(ENDPOINT + "?action=unvote&day=" + encodeURIComponent(dayId) + "&reaction=" + encodeURIComponent(reaction))
+      .then(res => updateCounts(dayId, res && res.counts)).catch(()=>{});
+    return;
+  }
+
+  if (prev){                                    // --- SWITCH ---
+    bumpCount(dayId, prev, -1);
+    jsonp(ENDPOINT + "?action=unvote&day=" + encodeURIComponent(dayId) + "&reaction=" + encodeURIComponent(prev))
+      .then(res => updateCounts(dayId, res && res.counts)).catch(()=>{});
+  }
+
+  setVoted(dayId, reaction);                    // --- VOTE (also 2nd half of switch) ---
   applyVotedState(dayId);
-  const el = document.getElementById("cnt-" + dayId + "-" + reaction);   // optimistic +1
-  if(el){ const n = parseInt(el.textContent, 10); el.textContent = (isNaN(n) ? 0 : n) + 1; }
+  bumpCount(dayId, reaction, +1);
   jsonp(ENDPOINT + "?action=vote&day=" + encodeURIComponent(dayId) + "&reaction=" + encodeURIComponent(reaction))
     .then(res => updateCounts(dayId, res && res.counts)).catch(()=>{});
 }
